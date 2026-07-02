@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Daily Torah Learning</title>
+<style>
+  :root {
+    --bg: #f6f1e7;
+    --bg-2: #efe7d6;
+    --card: #fffdf9;
+    --ink: #241d14;
+    --muted: #7a6f5f;
+    --accent: #9c5a2c;
+    --accent-2: #c98a3e;
+    --accent-soft: #f3e6d2;
+    --border: #e6d9c3;
+    --ring: rgba(156, 90, 44, 0.28);
+    --shadow: 0 10px 30px rgba(60, 40, 20, 0.08);
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background:
+      radial-gradient(1200px 500px at 50% -10%, #fff7ea 0%, rgba(255,247,234,0) 60%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: "Iowan Old Style", "Palatino Linotype", "Georgia", serif;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .sans { font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+
+  header {
+    position: relative;
+    text-align: center;
+    padding: 40px 20px 30px;
+    overflow: hidden;
+  }
+  header::after {
+    content: "";
+    position: absolute; left: 50%; bottom: 0;
+    transform: translateX(-50%);
+    width: min(680px, 86%); height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+  }
+  .brand {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    font-size: 1.9rem; font-weight: 600; letter-spacing: 0.2px;
+    margin: 0 0 14px;
+  }
+  .brand .mark {
+    display: inline-grid; place-items: center;
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(145deg, var(--accent), var(--accent-2));
+    color: #fff; font-size: 1.35rem;
+    box-shadow: 0 6px 16px var(--ring);
+  }
+  .datewrap { display: inline-flex; flex-direction: column; gap: 2px; }
+  .hebrew-date {
+    font-size: 1.5rem; color: var(--accent);
+    direction: rtl; unicode-bidi: isolate; font-weight: 600;
+  }
+  .gregorian-date { color: var(--muted); font-size: 0.9rem; letter-spacing: 0.4px; }
+
+  .controls { display: flex; justify-content: center; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+
+  .segment {
+    display: inline-flex; padding: 4px; gap: 4px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 999px; box-shadow: var(--shadow);
+  }
+  .segment button {
+    font: inherit; font-size: 0.9rem; cursor: pointer;
+    border: 0; background: transparent; color: var(--muted);
+    padding: 7px 18px; border-radius: 999px; transition: all .18s ease;
+  }
+  .segment button.active {
+    background: linear-gradient(145deg, var(--accent), var(--accent-2));
+    color: #fff; box-shadow: 0 4px 12px var(--ring);
+  }
+  button:focus-visible, .segment button:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+
+  main { max-width: 760px; margin: 0 auto; padding: 26px 18px 70px; }
+
+  .status {
+    text-align: center; color: var(--muted); font-style: italic;
+    padding: 46px 20px; background: var(--card); border: 1px dashed var(--border);
+    border-radius: var(--radius);
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 26px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+    animation: rise .45s ease both;
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .card-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 16px; }
+  .icon {
+    flex: none; width: 46px; height: 46px; border-radius: 13px;
+    display: grid; place-items: center; font-size: 1.4rem;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .card h2 { margin: 0; font-size: 1.3rem; text-transform: capitalize; }
+  .card .ref { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+  .card .ref em { color: var(--accent); font-style: normal; font-weight: 600; }
+
+  .toolbar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+  .pill {
+    font: inherit; font-size: 0.82rem; cursor: pointer;
+    border: 1px solid var(--border); background: #fff; color: var(--muted);
+    padding: 6px 14px; border-radius: 999px; transition: all .15s ease;
+  }
+  .pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .listen {
+    margin-left: auto;
+    display: inline-flex; align-items: center; gap: 7px;
+    font: inherit; font-size: 0.82rem; cursor: pointer;
+    border: 1px solid var(--accent); background: #fff; color: var(--accent);
+    padding: 6px 15px; border-radius: 999px; transition: all .15s ease;
+  }
+  .listen:hover { background: var(--accent-soft); }
+  .listen.playing { background: var(--accent); color: #fff; }
+  .listen .ico { font-size: 0.95rem; line-height: 1; }
+  [dir="rtl"] .listen { margin-left: 0; margin-right: auto; }
+
+  .pane { display: none; }
+  .pane.active { display: block; animation: fade .3s ease both; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+  .summary-text { font-size: 1.06rem; margin-bottom: 16px; }
+  .callout {
+    border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; font-size: 0.98rem;
+    background: linear-gradient(180deg, #fbf4e8, #f7edda);
+    border: 1px solid var(--border);
+  }
+  .callout .label {
+    display: block; font-size: 0.72rem; letter-spacing: 0.8px; text-transform: uppercase;
+    color: var(--accent); font-weight: 700; margin-bottom: 3px;
+  }
+  .source-block { background: var(--accent-soft); border-radius: 12px; padding: 16px 18px; }
+  .hebrew { direction: rtl; font-size: 1.25rem; margin-bottom: 10px; unicode-bidi: isolate; line-height: 1.9; }
+  .attribution { font-size: 0.78rem; color: var(--muted); font-style: italic; margin-top: 8px; }
+
+  .meta { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--border); display: flex; flex-wrap: wrap; gap: 6px; }
+  .badge {
+    font-size: 0.7rem; padding: 3px 10px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); letter-spacing: 0.2px;
+  }
+  .badge.ok { background: #e5f0e2; color: #3f7a3a; }
+
+  footer { text-align: center; color: var(--muted); font-size: 0.78rem; padding: 8px 20px 40px; max-width: 640px; margin: 0 auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1 class="brand"><span class="mark">📖</span> <span id="brandTitle">Daily Torah Learning</span></h1>
+  <div class="datewrap">
+    <div class="hebrew-date" id="hebrewDate">—</div>
+    <div class="gregorian-date sans" id="gregorianDate">—</div>
+  </div>
+  <div class="controls">
+    <div class="segment" role="tablist" aria-label="Language">
+      <button id="enBtn" class="active">English</button>
+      <button id="heBtn">עברית</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="status" id="status">Loading…</div>
+</main>
+
+<footer id="footerText"></footer>
+
+<script>
+const statusEl = document.getElementById('status');
+const mainEl = document.getElementById('main');
+const hebrewDateEl = document.getElementById('hebrewDate');
+const gregorianDateEl = document.getElementById('gregorianDate');
+const enBtn = document.getElementById('enBtn');
+const heBtn = document.getElementById('heBtn');
+const brandTitle = document.getElementById('brandTitle');
+const footerEl = document.getElementById('footerText');
+
+const UI = {
+  en: {
+    brand: 'Daily Torah Learning',
+    loading: 'Loading today’s learning…',
+    noContent: 'Today’s learning hasn’t been prepared yet. Please check back a little later.',
+    summaryTab: 'Beginner Summary',
+    sourceTab: 'Original Text',
+    listen: 'Listen',
+    stop: 'Stop',
+    keyTakeaway: 'Key takeaway',
+    tryToday: 'Try today',
+    faithfulness: 'faithfulness',
+    passed: 'verified',
+    flagged: 'under review',
+    footer: 'Today’s summaries are generated once each day and shared with everyone. AI-written beginner explanations (Claude); source text is a hand-curated excerpt. Read-aloud uses your device’s built-in voice.',
+  },
+  he: {
+    brand: 'לימוד תורה יומי',
+    loading: 'טוען את הלימוד היומי…',
+    noContent: 'הלימוד של היום עדיין לא הוכן. נא לחזור מעט מאוחר יותר.',
+    summaryTab: 'סיכום למתחילים',
+    sourceTab: 'טקסט מקורי',
+    listen: 'האזנה',
+    stop: 'עצור',
+    keyTakeaway: 'תובנה מרכזית',
+    tryToday: 'נסו היום',
+    faithfulness: 'נאמנות',
+    passed: 'מאומת',
+    flagged: 'בבדיקה',
+    footer: 'הסיכומים היומיים נוצרים פעם ביום ומשותפים לכולם. הסברים למתחילים נכתבו על-ידי AI‏ (Claude); טקסט המקור הוא קטע שנבחר ידנית. ההקראה משתמשת בקול המובנה במכשיר שלכם.',
+  },
+};
+
+const SECTION_NAMES = {
+  en: { chumash: 'Chumash', tanya: 'Tanya', tehillim: 'Tehillim' },
+  he: { chumash: 'חומש', tanya: 'תניא', tehillim: 'תהילים' },
+};
+
+let locale = 'en';
+const t = (k) => UI[locale][k];
+const sectionName = (type) => (SECTION_NAMES[locale] && SECTION_NAMES[locale][type]) || type;
+
+// cache fetched payloads so toggling doesn't re-hit the network
+const cache = {};
+
+function applyChrome() {
+  document.documentElement.lang = locale;
+  document.documentElement.dir = locale === 'he' ? 'rtl' : 'ltr';
+  brandTitle.textContent = t('brand');
+  document.title = t('brand');
+  footerEl.textContent = t('footer');
+  enBtn.classList.toggle('active', locale === 'en');
+  heBtn.classList.toggle('active', locale === 'he');
+}
+
+function escapeHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s == null ? '' : s;
+  return d.innerHTML;
+}
+
+// ---------- Voice (browser Web Speech API) ----------
+let voices = [];
+function loadVoices() { voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : []; }
+if (window.speechSynthesis) {
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+function pickVoice(lang) {
+  if (!voices.length) loadVoices();
+  const pref = lang === 'he' ? 'he' : 'en';
+  return voices.find(v => v.lang && v.lang.toLowerCase().startsWith(pref))
+      || voices.find(v => v.default) || null;
+}
+let playingBtn = null;
+function resetPlaying() {
+  if (playingBtn) {
+    playingBtn.classList.remove('playing');
+    playingBtn.querySelector('.ico').textContent = '🔊';
+    playingBtn.querySelector('.txt').textContent = t('listen');
+    playingBtn = null;
+  }
+}
+function speak(text, btn) {
+  if (!window.speechSynthesis) return;
+  const wasThis = (playingBtn === btn);
+  window.speechSynthesis.cancel();
+  resetPlaying();
+  if (wasThis) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = locale === 'he' ? 'he-IL' : 'en-US';
+  const v = pickVoice(locale);
+  if (v) u.voice = v;
+  u.rate = 0.98; u.pitch = 1.0;
+  u.onend = resetPlaying;
+  u.onerror = resetPlaying;
+  playingBtn = btn;
+  btn.classList.add('playing');
+  btn.querySelector('.ico').textContent = '⏹';
+  btn.querySelector('.txt').textContent = t('stop');
+  window.speechSynthesis.speak(u);
+}
+
+// ---------- Render ----------
+function render(data) {
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  resetPlaying();
+  hebrewDateEl.textContent = data.hebrew_date || '';
+  gregorianDateEl.textContent = data.date || '';
+  mainEl.innerHTML = '';
+
+  (data.sections || []).forEach((s, idx) => {
+    const icon = { chumash: '📜', tanya: '✡️', tehillim: '🎵' }[s.section_type] || '📖';
+    const sm = s.summary || {};
+    const passage = s.passage || {};
+    const val = s.validation || {};
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-head">
+        <div class="icon">${icon}</div>
+        <div>
+          <h2>${escapeHtml(sectionName(s.section_type))}</h2>
+          <div class="ref sans">${escapeHtml(s.description)} · <em>${escapeHtml(s.source_ref)}</em></div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="pill tab-summary active" data-idx="${idx}">${t('summaryTab')}</button>
+        <button class="pill tab-source" data-idx="${idx}">${t('sourceTab')}</button>
+        <button class="listen" data-idx="${idx}"><span class="ico">🔊</span> <span class="txt">${t('listen')}</span></button>
+      </div>
+
+      <div class="pane pane-summary active" id="summary-${idx}"${locale === 'he' ? ' dir="rtl"' : ''}>
+        <div class="summary-text">${escapeHtml(sm.summary)}</div>
+        <div class="callout"><span class="label">${t('keyTakeaway')}</span>${escapeHtml(sm.key_takeaway)}</div>
+        <div class="callout"><span class="label">${t('tryToday')}</span>${escapeHtml(sm.practical_lesson)}</div>
+      </div>
+
+      <div class="pane pane-source" id="source-${idx}">
+        <div class="source-block">
+          <div class="hebrew">${escapeHtml(passage.hebrew_text)}</div>
+          <div>${escapeHtml(passage.english_text)}</div>
+          <div class="attribution sans">${escapeHtml(passage.attribution)}</div>
+        </div>
+      </div>
+
+      <div class="meta sans">
+        <span class="badge">${t('faithfulness')} ${escapeHtml(val.faithfulness_score)}/5</span>
+        <span class="badge ${val.passed ? 'ok' : ''}">${val.passed ? t('passed') : t('flagged')}</span>
+        <span class="badge">${escapeHtml(sm.model)}</span>
+      </div>
+    `;
+    mainEl.appendChild(card);
+
+    const script = [sm.summary, `${t('keyTakeaway')}.`, sm.key_takeaway, `${t('tryToday')}.`, sm.practical_lesson]
+      .filter(Boolean).join('. ');
+
+    card.querySelector('.tab-summary').addEventListener('click', () => {
+      card.querySelector(`#summary-${idx}`).classList.add('active');
+      card.querySelector(`#source-${idx}`).classList.remove('active');
+      card.querySelector('.tab-summary').classList.add('active');
+      card.querySelector('.tab-source').classList.remove('active');
+    });
+    card.querySelector('.tab-source').addEventListener('click', () => {
+      card.querySelector(`#source-${idx}`).classList.add('active');
+      card.querySelector(`#summary-${idx}`).classList.remove('active');
+      card.querySelector('.tab-source').classList.add('active');
+      card.querySelector('.tab-summary').classList.remove('active');
+    });
+    card.querySelector('.listen').addEventListener('click', (e) => speak(script, e.currentTarget));
+  });
+}
+
+function showStatus(msg) {
+  mainEl.innerHTML = '';
+  statusEl.textContent = msg;
+  mainEl.appendChild(statusEl);
+}
+
+async function load() {
+  if (cache[locale]) { render(cache[locale]); return; }
+  showStatus(t('loading'));
+  try {
+    // cache-bust with the date so a new day's file is fetched fresh
+    const res = await fetch(`./data/${locale}.json?d=${new Date().toISOString().slice(0,10)}`);
+    if (!res.ok) { showStatus(t('noContent')); return; }
+    const data = await res.json();
+    cache[locale] = data;
+    render(data);
+  } catch (e) {
+    showStatus(t('noContent'));
+  }
+}
+
+function setLocale(next) {
+  if (next === locale) return;
+  locale = next;
+  applyChrome();
+  load();
+}
+enBtn.addEventListener('click', () => setLocale('en'));
+heBtn.addEventListener('click', () => setLocale('he'));
+
+applyChrome();
+load();
+</script>
+</body>
+</html>
