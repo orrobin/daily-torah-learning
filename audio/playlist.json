@@ -1,0 +1,35 @@
+{
+  "date": "2026-07-02",
+  "hebrew_date": "י״ז בְּתַמּוּז תשפ״ו",
+  "locale": "he",
+  "voice": "Carmit",
+  "tracks": [
+    {
+      "order": 1,
+      "section_type": "chumash",
+      "title": "חומש",
+      "source_ref": "Exodus 3:1-4:17",
+      "file": "audio/he/01-chumash.m4a",
+      "duration_sec": 91.2,
+      "content_hash": "5e07c218e8643d3a9f1c3ef198c542eed0783d8dfd5fc6b0c6ecce527a1c0459"
+    },
+    {
+      "order": 2,
+      "section_type": "tanya",
+      "title": "תניא",
+      "source_ref": "Likutei Amarim, ch. 32",
+      "file": "audio/he/02-tanya.m4a",
+      "duration_sec": 97.0,
+      "content_hash": "dd5e8ee83bcd59e8b054beb3273af52ca3f8701cfaab9821d1f4cfa2fe5c0e6d"
+    },
+    {
+      "order": 3,
+      "section_type": "tehillim",
+      "title": "תהילים",
+      "source_ref": "Psalm 100",
+      "file": "audio/he/03-tehillim.m4a",
+      "duration_sec": 99.6,
+      "content_hash": "917219f16981805fcd9d6249aee44a32e2921c58298ea54a3fc0d875762b5e74"
+    }
+  ]
+}
